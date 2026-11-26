@@ -17,6 +17,6 @@ jobs:
       contents: write
     secrets: inherit
     with:
-      DEPLOY_APP: sf-pubsub-application-event
+      DEPLOY_APP: sf-pubsub-etask
       DEPLOY_CLUSTER: prod-gcp
-      DEPLOY_NAMESPACE: platforce
+      DEPLOY_NAMESPACE: teamnks

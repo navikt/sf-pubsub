@@ -47,6 +47,12 @@ val puzzelPSRRecordHandler: (GenericRecord) -> Boolean = puzzelPSRRecordHandler@
             ?.asString
             ?: throw IllegalStateException("Missing recordId in ChangeEventHeader")
 
+    log.info {
+        "PendingServiceRouting event changeType=$changeType recordId=$recordId IsPushed=${json.get("IsPushed")} " +
+            "transactionKey=${header.get("transactionKey")} sequenceNumber=${header.get("sequenceNumber")} " +
+            "commitTimestamp=${header.get("commitTimestamp")} changedFields=${header.get("changedFields")}"
+    }
+
     // =========================================================
     // UPDATE handling → invalidate cache if isPushed == true
     // =========================================================
@@ -66,6 +72,14 @@ val puzzelPSRRecordHandler: (GenericRecord) -> Boolean = puzzelPSRRecordHandler@
             }
             log.info {
                 "PendingServiceRouting UPDATE(IsPushed=true) → cache invalidated recordId=$recordId requestId=$requestId"
+            }
+        } else {
+            File("/tmp/files/puzzelCacheUpdates")
+                .appendText(
+                    "$currentTimeTag UPDATE(IsPushed=true) no cache entry recordId=$recordId\n",
+                )
+            log.info {
+                "PendingServiceRouting UPDATE(IsPushed=true) no cache entry for recordId=$recordId"
             }
         }
 
@@ -91,6 +105,10 @@ val puzzelPSRRecordHandler: (GenericRecord) -> Boolean = puzzelPSRRecordHandler@
 
             puzzelClient.delete(requestId)
         } else {
+            File("/tmp/files/puzzelCacheUpdates")
+                .appendText(
+                    "$currentTimeTag DELETE no cache entry recordId=$recordId\n",
+                )
             log.info {
                 "PendingServiceRouting DELETE → no cache entry for recordId=$recordId"
             }
