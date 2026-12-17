@@ -8,6 +8,7 @@ import no.nav.sf.pubsub.application
 import no.nav.sf.pubsub.config_PUZZEL_API_BASE
 import no.nav.sf.pubsub.currentTimeTag
 import no.nav.sf.pubsub.env
+import no.nav.sf.pubsub.toDebugMessage
 import no.nav.sf.pubsub.token.AccessTokenHandler
 import no.nav.sf.pubsub.token.PuzzelAccessTokenHandler
 import no.nav.sf.pubsub.token.PuzzelAccessTokenHandlerHjelpeMiddel
@@ -57,14 +58,14 @@ class PuzzelClient(
                     .header("Authorization", "Bearer ${accessTokenHandler.accessToken}")
                     .body(jsonBody)
 
-            File("/tmp/files/latestPuzzleSendRequest").writeText("Request:\n" + request.toMessage())
+            File("/tmp/files/latestPuzzleSendRequest").writeText("Request:\n" + request.toDebugMessage())
 
             try {
                 log.info { "Sending eTask to Puzzel (attempt $attempt): $jsonBody" }
                 val response = httpClient(request)
 
                 if (true) {
-                    File("/tmp/files/latestPuzzleSendResponse").writeText(currentTimeTag + "\n" + response.toMessage())
+                    File("/tmp/files/latestPuzzleSendResponse").writeText(currentTimeTag + "\n" + response.toDebugMessage())
                 }
                 log.info("Puzzel Sent body: ${request.bodyString()}")
                 log.info { "Puzzel response: ${response.status} ${response.bodyString()}" }
@@ -123,7 +124,10 @@ class PuzzelClient(
      * Deletes an eTask in Puzzel.
      * Retries only on network errors or safe server errors (e.g., 429, 503).
      */
-    fun delete(requestId: Long) {
+    fun delete(
+        requestId: Long,
+        recordId: String,
+    ) {
         val url = "$apiBaseUrl/$customerKey/etasks/$requestId/delete"
 
         var attempt = 1
@@ -141,7 +145,7 @@ class PuzzelClient(
 
                 if (true) {
                     File("/tmp/files/latestPuzzleDeleteResponse")
-                        .writeText(currentTimeTag + "\n" + response.toMessage())
+                        .writeText(currentTimeTag + "\n" + response.toDebugMessage())
                 }
 
                 log.info {
@@ -151,6 +155,15 @@ class PuzzelClient(
 
                 when {
                     response.status.successful -> {
+                        val code =
+                            runCatching {
+                                gson.fromJson(response.bodyString(), PuzzelResponse::class.java).code
+                            }.getOrNull()
+                        if (code != 0) {
+                            log.warn {
+                                "Puzzel did not cancel eTask requestId=$requestId recordId=$recordId: ${response.bodyString()}"
+                            }
+                        }
                         return
                     }
 

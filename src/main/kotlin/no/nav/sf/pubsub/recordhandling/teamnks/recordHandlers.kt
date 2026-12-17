@@ -50,7 +50,8 @@ val puzzelPSRRecordHandler: (GenericRecord) -> Boolean = puzzelPSRRecordHandler@
     log.info {
         "PendingServiceRouting event changeType=$changeType recordId=$recordId IsPushed=${json.get("IsPushed")} " +
             "transactionKey=${header.get("transactionKey")} sequenceNumber=${header.get("sequenceNumber")} " +
-            "commitTimestamp=${header.get("commitTimestamp")} changedFields=${header.get("changedFields")}"
+            "commitTimestamp=${header.get("commitTimestamp")} changedFields=${header.get("changedFields")} " +
+            "commitUser=${header.get("commitUser")} changeOrigin=${header.get("changeOrigin")}"
     }
 
     // =========================================================
@@ -103,7 +104,7 @@ val puzzelPSRRecordHandler: (GenericRecord) -> Boolean = puzzelPSRRecordHandler@
                 "PendingServiceRouting DELETE → found requestId=$requestId for recordId=$recordId (trigger cancel)"
             }
 
-            puzzelClient.delete(requestId)
+            puzzelClient.delete(requestId, recordId)
         } else {
             File("/tmp/files/puzzelCacheUpdates")
                 .appendText(

@@ -50,7 +50,7 @@ class ApiClient {
             }
         } catch (e: Exception) {
             log.error("Fail on mapping fetch:\n ${response.toMessage()}")
-            File("/tmp/sfResponseFetchPuzzelChatMapping").appendText("$body\n\n")
+            File("/tmp/files/sfResponseFetchPuzzelChatMapping").appendText("$body\n\n")
             throw e
         }
     }
