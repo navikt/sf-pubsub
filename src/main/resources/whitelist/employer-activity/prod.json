@@ -25,6 +25,7 @@
   "LastModifiedById__c": "ALL",
   "LastModifiedDate__c": "DATE_FROM_MILLIS",
   "OwnerId__c": "ALL",
+  "OwnerNavIdent__c": "ALL",
   "Priority__c": "ALL",
   "RecordTypeId__c": "ALL",
   "RecordTypeName__c": "ALL",
